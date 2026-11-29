@@ -42,19 +42,17 @@ public class When_sync_finds_files_that_differ_only_in_line_endings : IDisposabl
 
       new FlexRefWorkspace(_workspaceDirectory).Sync();
 
-      foreach(var file in files)
-      {
-         file.Refresh();
-         try
-         {
-            file.LastWriteTimeUtc.Must().Be(LongAgo);
-            File.ReadAllBytes(file.FullName).Must().SequenceEqual(bytesBeforeTheSync[file.FullName]);
-         }
-         catch(AssertionFailedException exception)
-         {
-            throw new AssertionFailedException($"The sync touched {Path.GetRelativePath(_workspaceDirectory.FullName, file.FullName)}", exception);
-         }
-      }
+      var touchedFiles = files.Where(file =>
+                                {
+                                   file.Refresh();
+                                   return file.LastWriteTimeUtc != LongAgo
+                                       || !File.ReadAllBytes(file.FullName).SequenceEqual(bytesBeforeTheSync[file.FullName]);
+                                })
+                              .Select(file => Path.GetRelativePath(_workspaceDirectory.FullName, file.FullName).Replace('\\', '/'))
+                              .ToList();
+
+      if(touchedFiles.Count > 0)
+         throw new AssertionFailedException($"The sync touched: {string.Join(", ", touchedFiles)}");
    }
 
    [Theory]
