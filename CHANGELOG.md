@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Fixed
+- `flexref sync` leaves a file alone, its timestamp included, when the file already holds the text sync would
+  write, ignoring line endings, and prints `Unchanged: <path>` for it. It rewrote every file it manages, and
+  `build/FlexRef.props` with the LF line endings of the copy embedded in the tool: in a checkout with CRLF line
+  endings, such as git makes with `core.autocrlf` on, `git status` then reported `build/FlexRef.props` modified
+  after every sync while `git diff` showed nothing. The same holds for `Directory.Build.props`, the `.csproj` files
+  and the `.v3.ncrunchsolution` files, which sync writes with the platform's line endings. A file whose text really
+  differs is rewritten as before.
+
 ## [0.8.1] - 2026-11-17
 
 ### Fixed

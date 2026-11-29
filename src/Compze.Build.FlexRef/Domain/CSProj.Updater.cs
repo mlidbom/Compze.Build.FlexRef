@@ -32,8 +32,9 @@ partial class CSProj
             RemoveExistingFlexReferences(rootElement);
             AppendFlexReferencePairs(rootElement, project, existingPackageVersions);
 
-            document.SaveWithoutDeclaration(project.CsprojFile.FullName);
-            Console.WriteLine($"  Updated: {project.CsprojFile.FullName} ({project.FlexReferencedProjects.Count} flex reference(s))");
+            Console.WriteLine(document.SaveWithoutDeclaration(project.CsprojFile.FullName)
+                                  ? $"  Updated: {project.CsprojFile.FullName} ({project.FlexReferencedProjects.Count} flex reference(s))"
+                                  : $"  Unchanged: {project.CsprojFile.FullName}");
         }
 
         Dictionary<string, string> ExtractExistingPackageVersions(XElement rootElement)

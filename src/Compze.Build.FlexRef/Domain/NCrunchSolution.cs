@@ -78,7 +78,8 @@ class NCrunchSolution
         if(customBuildProperties is { HasElements: false })
             customBuildProperties.Remove();
 
-        document.SaveWithoutDeclaration(File.FullName);
-        Console.WriteLine($"  Updated: {File.FullName} ({AbsentFlexReferencedProjects.Count} absent package(s))");
+        Console.WriteLine(document.SaveWithoutDeclaration(File.FullName)
+                              ? $"  Updated: {File.FullName} ({AbsentFlexReferencedProjects.Count} absent package(s))"
+                              : $"  Unchanged: {File.FullName}");
     }
 }

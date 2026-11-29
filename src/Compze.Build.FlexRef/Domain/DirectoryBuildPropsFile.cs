@@ -35,8 +35,9 @@ class DirectoryBuildPropsFile
         AddFlexRefImport();
         AddUsePackageReferenceProperties();
 
-        _document.SaveWithoutDeclaration(_file.FullName);
-        Console.WriteLine($"  Updated: {_file.FullName}");
+        Console.WriteLine(_document.SaveWithoutDeclaration(_file.FullName)
+                              ? $"  Updated: {_file.FullName}"
+                              : $"  Unchanged: {_file.FullName}");
     }
 
     void RemoveExistingFlexRefImport()
