@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-01
+
 ### Fixed
 - `flexref sync` leaves a file alone, its timestamp included, when the file already holds the text sync would
   write, ignoring line endings, and prints `Unchanged: <path>` for it. It rewrote every file it manages, and
