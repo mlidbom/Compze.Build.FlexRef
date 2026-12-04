@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-04
+
+### Changed
+- The package's author is `Lidbom Solutions AB`, as on the other Compze packages. It was `MagnusLidbom`.
+
 ## [0.8.2] - 2026-12-01
 
 ### Fixed
