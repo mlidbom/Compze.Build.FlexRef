@@ -9,9 +9,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>false</IsPackable>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
-    <!-- As in the tool's project: Microsoft.NET.StringTools warns that it doesn't support net10.0, and the specifications
-         too run the SDK's MSBuild, which MSBuildLocator loads. -->
-    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
   </PropertyGroup>
 
   <ItemGroup>
