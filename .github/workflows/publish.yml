@@ -1,38 +1,49 @@
+# Publishes a release of Compze.Build.FlexRef when its tag, v<version>, is pushed: the package to the shared feed and to
+# nuget.org, and a GitHub release with that version's section of CHANGELOG.md once the shared feed serves it. Nothing waits
+# for nuget.org, which takes 20 to 60 minutes to list a version: a consumer that has the shared feed beside nuget.org, as
+# Compze has, restores the release within minutes. mlidbom/nuget-feed removes the version from the shared feed on a schedule
+# of its own, once nuget.org serves it.
 name: Publish to NuGet
 
 on:
   push:
     tags: ['v*']
 
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
 jobs:
   build-and-test:
     uses: ./.github/workflows/build-and-test.yml
 
-  publish:
+  # Packed once, so the shared feed and nuget.org get the same bytes: the shared feed refuses a version it has with others.
+  pack:
     needs: build-and-test
     runs-on: ubuntu-latest
-    permissions:
-      contents: write
-      id-token: write  # lets the nuget.org Trusted Publishing step request the GitHub OIDC token that nuget.org exchanges for a short-lived API key
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      artifact: ${{ steps.version.outputs.artifact }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
-          fetch-depth: 0
+          fetch-depth: 0  # MinVer takes the package's version from the tag.
 
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: |
-            8.0.x
-            10.0.x
+          dotnet-version: '10.0.x'
 
-      - name: Determine version from tag
+      - name: The version the tag names
         id: version
         run: |
-          TAG="${GITHUB_REF_NAME}"
-          echo "version=${TAG#v}" >> $GITHUB_OUTPUT
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "artifact=packages-$version" >> "$GITHUB_OUTPUT"
 
-      - name: Extract changelog for this version
+      - name: Take the version's section of CHANGELOG.md
         id: changelog
         uses: mindsers/changelog-reader-action@v2
         with:
@@ -40,37 +51,92 @@ jobs:
           validation_level: error
 
       - name: Pack
+        run: dotnet pack src/Compze.Build.FlexRef/Compze.Build.FlexRef.csproj --configuration Release --output packages
+
+      - name: Check that the package has the tag's version
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
-          dotnet pack \
-            src/Compze.Build.FlexRef/Compze.Build.FlexRef.csproj \
-            --configuration Release \
-            --output ./artifacts
+          if [ ! -f "packages/Compze.Build.FlexRef.$VERSION.nupkg" ]; then
+            echo "::error::The tag names version $VERSION, but the pack made $(ls packages)."
+            exit 1
+          fi
+
+      - name: Write the release notes
+        env:
+          RELEASE_NOTES: ${{ steps.changelog.outputs.changes }}
+        run: |
+          mkdir notes
+          printf '%s\n' "$RELEASE_NOTES" > notes/release-notes.md
+
+      # The package alone, at the artifact's root, as the shared feed's workflow takes it.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.version.outputs.artifact }}
+          path: packages/
+          if-no-files-found: error
+          compression-level: 0
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.version.outputs.artifact }}-release-notes
+          path: notes/
+          if-no-files-found: error
+
+  # The shared feed, nuget.deskmancer.com, serves the release within minutes, before nuget.org has validated it. The deploy
+  # key is FlexRef's own write key on mlidbom/nuget-feed.
+  shared-feed:
+    needs: pack
+    uses: mlidbom/nuget-feed/.github/workflows/publish.yml@7f030ef9cdb0cb28e14c2392f334aa8098c42aaf
+    with:
+      artifact: ${{ needs.pack.outputs.artifact }}
+    secrets:
+      deploy-key: ${{ secrets.NUGET_FEED_DEPLOY_KEY }}
+
+  # Once the shared feed serves the release, consumers can restore it: the GitHub release says so then, not after nuget.org.
+  github-release:
+    needs: [pack, shared-feed]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.pack.outputs.artifact }}
+          path: release
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.pack.outputs.artifact }}-release-notes
+          path: release
+
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.pack.outputs.version }}
+        run: |
+          prerelease=$([[ "$VERSION" == *-* ]] && echo --prerelease || true)
+          gh release create "$GITHUB_REF_NAME" release/*.nupkg --repo "$GITHUB_REPOSITORY" --title "$VERSION" --notes-file release/release-notes.md $prerelease
+
+  nuget-org:
+    needs: pack
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write  # lets the nuget.org Trusted Publishing step request the GitHub OIDC token that nuget.org exchanges for a short-lived API key
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ needs.pack.outputs.artifact }}
+          path: release
 
       # nuget.org Trusted Publishing: a policy on nuget.org (owner MagnusLidbom) trusts repository
-      # mlidbom/Compze.Build.FlexRef, workflow file publish.yml. Renaming this file or the repository stops
-      # publishing until that policy is updated. The key expires after one hour, so this step stays
-      # immediately before the push rather than before the build and test run.
-      - name: Get short-lived nuget.org API key (Trusted Publishing)
+      # mlidbom/Compze.Build.FlexRef, workflow file publish.yml. Renaming this file or the repository stops publishing until
+      # that policy is updated. The key expires after one hour, so this step stays immediately before the push.
+      - name: Get a short-lived nuget.org API key (Trusted Publishing)
         id: nuget-login
         uses: NuGet/login@v1
         with:
           user: MagnusLidbom
 
-      - name: Push to NuGet.org
-        run: dotnet nuget push "./artifacts/*.nupkg" --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json
-
-      - name: Create GitHub Release
-        env:
-          RELEASE_NOTES: ${{ steps.changelog.outputs.changes }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          echo "$RELEASE_NOTES" > RELEASE_NOTES.md
-          gh release create "$GITHUB_REF_NAME" ./artifacts/*.nupkg \
-            --title "${{ steps.version.outputs.version }}" \
-            --notes-file RELEASE_NOTES.md
-
-      - name: Upload NuGet package artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: nuget-package
-          path: ./artifacts/*.nupkg
+      # Skipping a duplicate lets a rerun of this job finish a release that a failure interrupted.
+      - name: Push to nuget.org
+        run: dotnet nuget push "release/*.nupkg" --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
