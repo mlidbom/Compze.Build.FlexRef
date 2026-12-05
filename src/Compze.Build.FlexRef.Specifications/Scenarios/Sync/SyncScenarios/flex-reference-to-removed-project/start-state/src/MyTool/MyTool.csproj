@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <!-- MyLib.Extensions — flex reference -->
+  <ItemGroup Condition="'$(UsePackageReference_MyLib_Extensions)' == 'true'">
+    <PackageReference Include="MyLib.Extensions" Version="1.2.0" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePackageReference_MyLib_Extensions)' != 'true'">
+    <ProjectReference Include="..\MyLib.Extensions\MyLib.Extensions.csproj" />
+  </ItemGroup>
+</Project>

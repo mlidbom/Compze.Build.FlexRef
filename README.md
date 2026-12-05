@@ -57,6 +57,10 @@ This updates `Directory.Build.props`, all `.csproj` files with flex references, 
 - **`.csproj` files** — conditional `PackageReference` / `ProjectReference` pairs for each flex reference.
 - **`.v3.ncrunchsolution` files** — NCrunch custom build properties makes this work in NCrunch.
 
+### When a project leaves the repository
+
+When a project that others flex-reference leaves the repository, as when it moves to a repository of its own, `flexref sync` replaces each flex reference to it with the flex reference's `PackageReference`, keeping its version, or, where it names none, the version central package management gives. If a flex reference has no `PackageReference`, or one with no version to take, sync changes nothing, names each such flex reference and the missing project, and exits with 1.
+
 ## Configuration
 
 `FlexRef.config.xml` controls which packages become flex references:

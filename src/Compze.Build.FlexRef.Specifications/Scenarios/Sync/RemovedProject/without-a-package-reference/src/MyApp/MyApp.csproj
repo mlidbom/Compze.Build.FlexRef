@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UsePackageReference_MyLib_Extensions)' != 'true'">
+    <ProjectReference Include="..\MyLib.Extensions\MyLib.Extensions.csproj" />
+  </ItemGroup>
+</Project>

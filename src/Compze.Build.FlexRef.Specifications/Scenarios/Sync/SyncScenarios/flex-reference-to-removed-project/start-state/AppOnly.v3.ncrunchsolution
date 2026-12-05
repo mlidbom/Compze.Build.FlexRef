@@ -1,0 +1,8 @@
+<SolutionConfiguration>
+  <Settings>
+    <CustomBuildProperties>
+      <Value>UsePackageReference_MyLib = true</Value>
+      <Value>UsePackageReference_MyLib_Extensions = true</Value>
+    </CustomBuildProperties>
+  </Settings>
+</SolutionConfiguration>

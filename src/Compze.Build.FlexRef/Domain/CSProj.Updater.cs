@@ -22,11 +22,18 @@ partial class CSProj
 
         internal void UpdateIfNeeded(CSProj project)
         {
-            if(project.FlexReferencedProjects.Count == 0)
+            var document = XDocument.Load(project.CsprojFile.FullName);
+            var flexReferencesToRemovedProjects = FlexReferenceToRemovedProject.FindIn(document, project);
+
+            if(project.FlexReferencedProjects.Count == 0 && flexReferencesToRemovedProjects.Count == 0)
                 return;
 
-            var document = XDocument.Load(project.CsprojFile.FullName);
             var rootElement = document.Root!;
+
+            // Before the flex references are removed, which takes any ItemGroup whose Condition merely contains the property
+            // of a managed flex reference: UsePackageReference_MyLib_Extensions contains UsePackageReference_MyLib.
+            foreach(var flexReferenceToRemovedProject in flexReferencesToRemovedProjects)
+                flexReferenceToRemovedProject.ReplaceWithItsPackageReference();
 
             var existingPackageVersions = ExtractExistingPackageVersions(rootElement);
             RemoveExistingFlexReferences(rootElement);
@@ -35,6 +42,9 @@ partial class CSProj
             Console.WriteLine(document.SaveWithoutDeclaration(project.CsprojFile.FullName)
                                   ? $"  Updated: {project.CsprojFile.FullName} ({project.FlexReferencedProjects.Count} flex reference(s))"
                                   : $"  Unchanged: {project.CsprojFile.FullName}");
+
+            foreach(var flexReferenceToRemovedProject in flexReferencesToRemovedProjects)
+                Console.WriteLine($"    Now a PackageReference to {flexReferenceToRemovedProject.PackageId}: its project, {flexReferenceToRemovedProject.RemovedProjectPath}, no longer exists");
         }
 
         Dictionary<string, string> ExtractExistingPackageVersions(XElement rootElement)
@@ -114,7 +124,7 @@ partial class CSProj
                                   : "*-*";
 
                 rootElement.Add(
-                    new XComment($" {flexReferencedProject.PackageId} — flex reference "),
+                    new XComment(FlexReferenceComment(flexReferencedProject.PackageId)),
                     new XElement("ItemGroup",
                                  new XAttribute("Condition", $"'$({flexReferencedProject.PropertyName})' == 'true'"),
                                  new XElement("PackageReference",

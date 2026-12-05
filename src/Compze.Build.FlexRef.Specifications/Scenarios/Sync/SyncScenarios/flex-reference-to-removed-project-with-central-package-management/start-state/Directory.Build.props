@@ -1,0 +1,9 @@
+<Project>
+  <!-- Import FlexRef infrastructure (reads solution content) -->
+  <Import Project="$(MSBuildThisFileDirectory)build\FlexRef.props" />
+  <!-- Per-dependency auto-detection managed by FlexRef -->
+  <PropertyGroup>
+    <!-- MyLib.Extensions -->
+    <UsePackageReference_MyLib_Extensions Condition="'$(UsePackageReference_MyLib_Extensions)' != 'true' And '$(_FlexRef_SolutionProjects)' != '' And !$(_FlexRef_SolutionProjects.Contains('|MyLib.Extensions.csproj|'))">true</UsePackageReference_MyLib_Extensions>
+  </PropertyGroup>
+</Project>

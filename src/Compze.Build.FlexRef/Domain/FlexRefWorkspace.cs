@@ -53,6 +53,22 @@ class FlexRefWorkspace
 
    void ResolveFlexReferencedProjects() => FlexReferencedProjects = CSProj.ResolveFlexReferencedProjects(this);
 
+   /// <summary>
+   /// Before the sync writes anything: a flex reference whose project has left the repository is replaced with its
+   /// PackageReference, which needs one, with a version. Without, the sync would leave it resolving to a project that no
+   /// longer exists, so it refuses, naming each.
+   /// </summary>
+   void RefuseFlexReferencesToRemovedProjectsThatCannotBeReplaced()
+   {
+      var flexReferencesThatCannotBeReplaced = AllProjects
+                                              .SelectMany(project => project.LoadFlexReferencesToRemovedProjects())
+                                              .Where(flexReferenceToRemovedProject => flexReferenceToRemovedProject.WhyItCannotBeReplaced != null)
+                                              .ToList();
+
+      if(flexReferencesThatCannotBeReplaced.Count > 0)
+         throw new FlexReferencesToRemovedProjectsCannotBeReplacedException(flexReferencesThatCannotBeReplaced);
+   }
+
    public void Init()
    {
       ScanProjects();
@@ -69,6 +85,7 @@ class FlexRefWorkspace
       LoadConfiguration();
       ScanProjects();
       ResolveFlexReferencedProjects();
+      RefuseFlexReferencesToRemovedProjectsThatCannotBeReplaced();
 
       FlexRefPropsFile.Write(this);
       DirectoryBuildPropsFile.UpdateOrCreate();

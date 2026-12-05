@@ -12,6 +12,10 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
     <NoWarn>$(NoWarn);NU1701</NoWarn>
+    <!-- Microsoft.Build 18.12's Microsoft.NET.StringTools warns that it doesn't support net10.0. The tool compiles against
+         Microsoft.Build's reference assemblies alone (ExcludeAssets="runtime") and runs the SDK's MSBuild, which
+         MSBuildLocator loads. -->
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
 
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>flexref</ToolCommandName>

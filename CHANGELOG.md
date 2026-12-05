@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.4] - 2026-12-05
+
+### Fixed
+- `flexref sync` replaces a flex reference whose project has left the repository, as when the project moves to a
+  repository of its own, with the flex reference's PackageReference, made unconditional where the flex reference
+  stood, and prints `Now a PackageReference to <package>: its project, <path>, no longer exists` for it. It kept the
+  flex reference while dropping its `UsePackageReference_` property from `Directory.Build.props`, so the reference
+  resolved to the deleted project in every solution. Such a flex reference is one whose ProjectReference names a
+  project file that does not exist, and whose property no project in the repository defines any more. The
+  PackageReference keeps its version, or, naming none, takes it from central package management.
+- Where sync can't do that, because the flex reference has no PackageReference, or one that names no version that
+  central package management gives either, it changes no file, names each such flex reference with its `.csproj`,
+  its property and the missing project, and exits with 1.
+
 ## [0.8.3] - 2026-12-04
 
 ### Fixed

@@ -1,3 +1,4 @@
+using System.Xml.Linq;
 using Compze.Build.FlexRef.MicrosoftCE.BuildCE.EvaluationCE;
 using Compze.Build.FlexRef.SystemCE;
 using Microsoft.Build.Evaluation;
@@ -15,6 +16,9 @@ internal partial class CSProj
     public bool IsPackable { get; }
     public List<ProjectReferenceEntry> ProjectReferences { get; }
     public List<PackageReferenceEntry> PackageReferences { get; }
+
+    /// <summary>The package IDs whose version central package management gives this project: none when it doesn't use it.</summary>
+    public IReadOnlySet<string> CentrallyManagedPackageIds { get; }
 
     private CSProj(FileInfo csprojFile, ProjectCollection projectCollection, FlexRefWorkspace workspace)
     {
@@ -43,7 +47,19 @@ internal partial class CSProj
             .Where(pair => !string.IsNullOrEmpty(pair.Name))
             .Select(pair => new PackageReferenceEntry(pair.Name, pair.Version))
             .ToList();
+
+        CentrallyManagedPackageIds = msbuildProject.GetPropertyValue("ManagePackageVersionsCentrally").EqualsIgnoreCase("true")
+                                         ? msbuildProject.GetItems("PackageVersion")
+                                                         .Select(item => item.EvaluatedInclude)
+                                                         .ToHashSet(StringComparer.OrdinalIgnoreCase)
+                                         : new HashSet<string>();
     }
+
+    /// <summary>The comment the sync writes before each flex reference.</summary>
+    internal static string FlexReferenceComment(string packageId) => $" {packageId} — flex reference ";
+
+    internal List<FlexReferenceToRemovedProject> LoadFlexReferencesToRemovedProjects() =>
+        FlexReferenceToRemovedProject.FindIn(XDocument.Load(CsprojFile.FullName), this);
 
     internal static List<CSProj> ScanDirectory(FlexRefWorkspace workspace)
     {
