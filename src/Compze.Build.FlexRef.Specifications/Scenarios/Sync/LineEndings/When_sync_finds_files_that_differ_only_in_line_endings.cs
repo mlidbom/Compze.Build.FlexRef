@@ -61,7 +61,7 @@ public class When_sync_finds_files_that_differ_only_in_line_endings : IDisposabl
    {
       SyncACopyOfTheUnsyncedWorkspace();
       var propsFile = new FileInfo(Path.Combine(_workspaceDirectory.FullName, DomainConstants.BuildDirectoryName, DomainConstants.PropsFileName));
-      File.WriteAllText(propsFile.FullName, FlexRefPropsFile.ReadEmbeddedText() + "<!-- edited -->");
+      File.WriteAllText(propsFile.FullName, FlexRefPropsFile.ReadEmbeddedText() + "<!-- edited -->\n");
       RewriteWithLineEndings(propsFile, lineEnding);
 
       new FlexRefWorkspace(_workspaceDirectory).Sync();

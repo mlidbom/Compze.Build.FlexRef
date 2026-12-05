@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.6] - 2026-12-05
+
+### Fixed
+- `flexref sync` keeps a file's final newline, or its lack of one, as it finds it. It stripped the final newline of
+  every `.csproj`, `Directory.Build.props` and `.v3.ncrunchsolution` file it wrote, and added one to a
+  `build/FlexRef.props` that had none. Where another tool writes the same file with the other ending, such as a
+  release script that rewrites a `.csproj` with a final newline, each sync rewrote the file only for that, and the two
+  undid each other.
+
 ## [0.8.5] - 2026-12-05
 
 ### Fixed
