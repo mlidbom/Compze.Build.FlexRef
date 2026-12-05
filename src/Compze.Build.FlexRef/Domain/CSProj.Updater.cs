@@ -30,8 +30,6 @@ partial class CSProj
 
             var rootElement = document.Root!;
 
-            // Before the flex references are removed, which takes any ItemGroup whose Condition merely contains the property
-            // of a managed flex reference: UsePackageReference_MyLib_Extensions contains UsePackageReference_MyLib.
             foreach(var flexReferenceToRemovedProject in flexReferencesToRemovedProjects)
                 flexReferenceToRemovedProject.ReplaceWithItsPackageReference();
 
@@ -69,8 +67,10 @@ partial class CSProj
             var conditionalItemGroups = rootElement.Elements("ItemGroup")
                                                    .Where(itemGroup =>
                                                     {
+                                                        // The property's whole reference: $(UsePackageReference_MyLib) is not in
+                                                        // $(UsePackageReference_MyLib_Extensions), as UsePackageReference_MyLib is.
                                                         var condition = itemGroup.Attribute("Condition")?.Value ?? "";
-                                                        return _workspace.FlexReferencedProjects.Any(flexReferencedProject => condition.Contains(flexReferencedProject.PropertyName));
+                                                        return _workspace.FlexReferencedProjects.Any(flexReferencedProject => condition.Contains($"$({flexReferencedProject.PropertyName})"));
                                                     })
                                                    .ToList();
 

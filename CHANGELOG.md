@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.5] - 2026-12-05
+
+### Fixed
+- `flexref sync` leaves alone a flex reference it doesn't manage, such as one to a package excluded from AutoDiscover,
+  when its property's name extends that of a flex reference it does manage, as `UsePackageReference_Acme_Core_Extensions`
+  extends `UsePackageReference_Acme_Core`. It removed both of that flex reference's ItemGroups, whose Conditions
+  contain the managed property's name, so the project lost the reference.
+
 ## [0.8.4] - 2026-12-05
 
 ### Fixed
