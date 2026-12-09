@@ -1,0 +1,3 @@
+
+# The index of the memory its aigents share: each line stands alone (~/.claude/dev_docs/raigents.md).
+/.aigents/memory/MEMORY.md merge=union

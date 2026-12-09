@@ -1,0 +1,1 @@
+- [Pushing a branch needs no clearance](pushing-a-branch-needs-no-clearance.md) — push work branches freely; a PR needs clearance, and only main pushes and PRs get CI
