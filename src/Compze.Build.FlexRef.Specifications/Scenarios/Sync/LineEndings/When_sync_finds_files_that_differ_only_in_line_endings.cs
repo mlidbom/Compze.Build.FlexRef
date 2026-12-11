@@ -66,7 +66,7 @@ public class When_sync_finds_files_that_differ_only_in_line_endings : IDisposabl
 
       new FlexRefWorkspace(_workspaceDirectory).Sync();
 
-      File.ReadAllText(propsFile.FullName).Must().Be(FlexRefPropsFile.ReadEmbeddedText());
+      File.ReadAllText(propsFile.FullName).Must().Be(FlexRefPropsFile.ReadEmbeddedText().Replace("\r\n", "\n").Replace("\n", lineEnding));
    }
 
    void SyncACopyOfTheUnsyncedWorkspace()

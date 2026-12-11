@@ -60,7 +60,7 @@ public class When_sync_finds_files_with_and_without_a_final_newline : IDisposabl
 
       var textAfterTheSync = File.ReadAllText(consumer.FullName);
       textAfterTheSync.Must().NotBe(textBeforeTheSync);
-      var expectedEnd = "</Project>" + Environment.NewLine;
+      var expectedEnd = "</Project>" + lineEnding;
       textAfterTheSync[^expectedEnd.Length..].Must().Be(expectedEnd);
    }
 

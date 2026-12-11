@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.7] - 2026-12-11
+
+### Fixed
+- `flexref sync` keeps the line endings of a file it changes. It wrote the XML it generates with the newline of the
+  platform it runs on, so on Windows a `.csproj` it changed came out with CRLF in a checkout of LF files, and a tool that
+  then wrote part of the file with LF left it mixed.
+
 ## [0.8.6] - 2026-12-05
 
 ### Fixed
