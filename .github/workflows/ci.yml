@@ -8,6 +8,8 @@ on:
     tags-ignore: ['v*']
   pull_request:
     branches: [main]
+  # A work branch's commit, before main moves to it, as a release is checked: gh workflow run ci.yml --ref <branch>.
+  workflow_dispatch:
 
 jobs:
   build-and-test:
