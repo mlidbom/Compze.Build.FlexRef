@@ -12,5 +12,5 @@
 # Shell scripts stay LF, or bash chokes on the CR: pinned whatever the line above says.
 *.sh text eol=lf
 
-# The index of the memory its aigents share: each line stands alone (~/.claude/dev_docs/raigents.md).
+# The index of the memory its aigents share: each line stands alone (Cloyt's dev_docs/raigents.md, in mlidbom/Cloyt).
 /.aigents/memory/MEMORY.md merge=union
