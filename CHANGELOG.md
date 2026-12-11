@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.8] - 2026-12-11
+
+### Fixed
+- `flexref sync` keeps the indentation of a file it changes: that of the line of the root element's first child, such as
+  three spaces, two or a tab. It indented every file it wrote with two spaces, so where another tool writes the same
+  `.csproj` with another indentation, as Compze's scripts write theirs with three, the two rewrote every line of the file
+  back and forth. A file the sync creates is indented with two spaces, as before.
+
 ## [0.8.7] - 2026-12-11
 
 ### Fixed
