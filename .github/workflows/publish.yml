@@ -1,8 +1,8 @@
 # Publishes a release of Compze.Build.FlexRef when its tag, v<version>, is pushed: the package to the shared feed and to
 # nuget.org, and a GitHub release with that version's section of CHANGELOG.md once the shared feed serves it. Nothing waits
-# for nuget.org, which takes 20 to 60 minutes to list a version: a consumer that has the shared feed beside nuget.org, as
-# Compze has, restores the release within minutes. mlidbom/nuget-feed removes the version from the shared feed on a schedule
-# of its own, once nuget.org serves it.
+# for nuget.org, which takes 20 to 60 minutes to list a version, and has refused the account since 2026-12-10: a consumer
+# that has the shared feed beside nuget.org, as Compze has, restores the release within minutes. mlidbom/nuget-feed prunes
+# the shared feed on a schedule of its own.
 name: Publish to NuGet
 
 on:
