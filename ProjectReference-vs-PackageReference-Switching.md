@@ -309,7 +309,7 @@ The recommended hybrid approach has been packaged as reusable tooling in the `bu
 | File | Purpose |
 |---|---|
 | `src/Compze.Build.FlexRef/FlexRef.props` | Shared MSBuild infrastructure — import once per repo |
-| `README.md` | Usage guide (also shipped in the package) |
+| `README.md` | Usage guide (also displayed on NuGet.org) |
 | `build/examples/Directory.Build.props.example` | Example showing per-dependency flag declarations |
 | `build/examples/MyApp.csproj.example` | Example showing conditional ItemGroups in a project file |
 | `build/examples/ConsumerOnly.v3.ncrunchsolution.example` | Example NCrunch solution settings with overrides |
