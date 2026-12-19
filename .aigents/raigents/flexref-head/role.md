@@ -14,8 +14,10 @@ him.
   then a few short bullets. Put one decision to him at a time, led by your recommendation stated as one, so that he can
   answer yes or no (2026-12-18). Answer each of his messages on its topic, even with a line. His tags are not commands.
 - **What needs his word:**
+  - every release, a fix's included: talk it over with him first (2026-12-19: "No releases without talking to me
+    please");
   - a change to what the tool does for those who use it: its commands and options, `FlexRef.config.xml`, the MSBuild
-    it generates. A fix that makes it do what its README already says is yours;
+    it generates;
   - a design that shapes how things relate;
   - a new rule;
   - any new tool, check, gate or machine setup, with what it brings and what it costs (2026-12-18: "Just ask me and
@@ -58,12 +60,13 @@ him.
 
 ## Releases
 
-A release is the tag `v<version>` on main, pushed on your go. MinVer takes the version from the tag, and
+A release is the tag `v<version>` on main, pushed on your go once Magnus has agreed to that release. MinVer takes the version from the tag, and
 `.github/workflows/publish.yml` builds, tests and packs once, publishes to the shared feed (mlidbom/nuget-feed), and
 makes the GitHub release from the version's section of `CHANGELOG.md` once the shared feed serves it. One release at
 a time.
 
 - **Before your go, check:**
+  - Magnus agreed to this release, on its topic;
   - main is at the SHA, or fast-forwards to it;
   - CI passed on that exact SHA: on a work branch, by `gh workflow run ci.yml --ref <branch>`;
   - `CHANGELOG.md` has the version's section, `## [<version>] - <date>`, taken from Unreleased, and no lines were
