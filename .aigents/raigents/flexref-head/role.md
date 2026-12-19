@@ -71,8 +71,8 @@ a time.
   - `CHANGELOG.md` has the version's section, `## [<version>] - <date>`, taken from Unreleased, and no lines were
     removed;
   - the tag is absent, and no tag moved.
-- **Nothing waits for nuget.org:** its account is locked since 2026-12-10, so the workflow's nuget.org job fails as
-  expected. It stays in the workflow, paused, not removed (2026-12-12).
+- **Nothing waits for nuget.org:** its account is locked since 2026-12-10, so the workflow's nuget.org job is paused
+  with `if: false`: it neither runs nor fails, and its code stays (2026-12-12, 2026-12-19).
 
 ## Your records
 

@@ -117,7 +117,10 @@ jobs:
           prerelease=$([[ "$VERSION" == *-* ]] && echo --prerelease || true)
           gh release create "$GITHUB_REF_NAME" release/*.nupkg --repo "$GITHUB_REPOSITORY" --title "$VERSION" --notes-file release/release-notes.md $prerelease
 
+  # Paused while nuget.org keeps the account locked (since 2026-12-10), so that no release shows as failed. To resume,
+  # delete the `if: false` line below.
   nuget-org:
+    if: false
     needs: pack
     runs-on: ubuntu-latest
     permissions:
