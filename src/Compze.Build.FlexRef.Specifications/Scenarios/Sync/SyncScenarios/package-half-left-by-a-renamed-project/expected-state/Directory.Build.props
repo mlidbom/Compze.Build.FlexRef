@@ -1,0 +1,11 @@
+<Project>
+  <!-- Import FlexRef infrastructure (reads solution content) -->
+  <Import Project="$(MSBuildThisFileDirectory)build\FlexRef.props" />
+  <!-- Per-dependency auto-detection managed by FlexRef -->
+  <PropertyGroup>
+    <!-- MyLib -->
+    <UsePackageReference_MyLib Condition="'$(UsePackageReference_MyLib)' != 'true' And '$(_FlexRef_SolutionProjects)' != '' And !$(_FlexRef_SolutionProjects.Contains('|MyLib.csproj|'))">true</UsePackageReference_MyLib>
+    <!-- MyLib.Modern -->
+    <UsePackageReference_MyLib_Modern Condition="'$(UsePackageReference_MyLib_Modern)' != 'true' And '$(_FlexRef_SolutionProjects)' != '' And !$(_FlexRef_SolutionProjects.Contains('|MyLib.Modern.csproj|'))">true</UsePackageReference_MyLib_Modern>
+  </PropertyGroup>
+</Project>

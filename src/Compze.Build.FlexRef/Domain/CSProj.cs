@@ -1,6 +1,7 @@
 using System.Xml.Linq;
 using Compze.Build.FlexRef.MicrosoftCE.BuildCE.EvaluationCE;
 using Compze.Build.FlexRef.SystemCE;
+using Microsoft.Build.Construction;
 using Microsoft.Build.Evaluation;
 
 namespace Compze.Build.FlexRef.Domain;
@@ -19,6 +20,13 @@ internal partial class CSProj
 
     /// <summary>The package IDs whose version central package management gives this project: none when it doesn't use it.</summary>
     public IReadOnlySet<string> CentrallyManagedPackageIds { get; }
+
+    /// <summary>
+    /// The UsePackageReference_ properties that a file of this project's defines, under any condition: the .csproj or any
+    /// file it imports. Those the sync rewrites in Directory.Build.props are left out: once it is done, that file defines
+    /// only the properties of the flex references it manages.
+    /// </summary>
+    public IReadOnlySet<string> UsePackageReferencePropertiesDefinedOutsideTheSync { get; }
 
     private CSProj(FileInfo csprojFile, ProjectCollection projectCollection, FlexRefWorkspace workspace)
     {
@@ -53,6 +61,15 @@ internal partial class CSProj
                                                          .Select(item => item.EvaluatedInclude)
                                                          .ToHashSet(StringComparer.OrdinalIgnoreCase)
                                          : new HashSet<string>();
+
+        UsePackageReferencePropertiesDefinedOutsideTheSync = msbuildProject.Imports
+                                                                           .Select(import => import.ImportedProject)
+                                                                           .Prepend(msbuildProject.Xml)
+                                                                           .SelectMany(projectFile => projectFile.AllChildren.OfType<ProjectPropertyElement>())
+                                                                           .Where(property => property.Name.StartsWith(DomainConstants.UsePackageReferencePropertyPrefix, StringComparison.Ordinal))
+                                                                           .Where(property => !workspace.DirectoryBuildPropsFile.IsRewrittenBySync(property))
+                                                                           .Select(property => property.Name)
+                                                                           .ToHashSet(StringComparer.OrdinalIgnoreCase);
     }
 
     /// <summary>The comment the sync writes before each flex reference.</summary>

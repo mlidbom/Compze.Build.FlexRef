@@ -1,5 +1,7 @@
 using System.Xml.Linq;
+using Compze.Build.FlexRef.SystemCE;
 using Compze.Build.FlexRef.SystemCE.XmlCE.LinqCE;
+using Microsoft.Build.Construction;
 
 namespace Compze.Build.FlexRef.Domain;
 
@@ -39,6 +41,15 @@ class DirectoryBuildPropsFile
                               ? $"  Updated: {_file.FullName}"
                               : $"  Unchanged: {_file.FullName}");
     }
+
+    /// <summary>
+    /// Whether the sync rewrites <paramref name="property"/>: a UsePackageReference_ property in a PropertyGroup of this
+    /// file's Project. The sync removes every one, and adds those of the flex references it manages.
+    /// </summary>
+    internal bool IsRewrittenBySync(ProjectPropertyElement property) =>
+        property.Name.StartsWith(DomainConstants.UsePackageReferencePropertyPrefix, StringComparison.Ordinal)
+        && property.Parent is ProjectPropertyGroupElement { Parent: ProjectRootElement }
+        && Path.GetFullPath(property.ContainingProject.FullPath).EqualsIgnoreCase(_file.FullName);
 
     void RemoveExistingFlexRefImport()
     {

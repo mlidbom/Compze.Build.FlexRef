@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [0.8.9] - 2026-12-19
+
+### Fixed
+- `flexref sync` removes what a deleted or renamed project leaves of a flex reference to it: the package half, the
+  ItemGroup on `'$(UsePackageReference_<package>)' == 'true'`, when the ItemGroup on `!= 'true'` beside it is gone and
+  nothing defines the property any more: neither sync, which manages no flex reference with it, nor any other file.
+  Such a half never applies. Sync removes it with the comment that marks it, and prints
+  `Removed the leftover PackageReference half of the flex reference on <property>: nothing defines that property any more`
+  for it. It left such halves alone, and made one itself where a project was renamed: it took the renamed project's
+  ProjectReference out of the old flex reference, and wrote a new flex reference beside the old one's package half.
+
 ## [0.8.8] - 2026-12-11
 
 ### Fixed

@@ -1,0 +1,5 @@
+<Project>
+  <PropertyGroup>
+    <UsePackageReference_MyLib_Legacy>true</UsePackageReference_MyLib_Legacy>
+  </PropertyGroup>
+</Project>

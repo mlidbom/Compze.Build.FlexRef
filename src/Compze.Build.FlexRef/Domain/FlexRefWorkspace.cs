@@ -9,6 +9,9 @@ class FlexRefWorkspace
    internal IReadOnlyList<CSProj> AllProjects { get; private set; } = [];
    internal IReadOnlyList<FlexReferencedProject> FlexReferencedProjects { get; private set; } = [];
 
+   /// <summary>The UsePackageReference_ properties of the <see cref="FlexReferencedProjects"/>: the flex references the sync manages.</summary>
+   internal IReadOnlySet<string> FlexReferencePropertyNames { get; private set; } = new HashSet<string>();
+
    internal FlexRefConfigurationFile ConfigurationFile { get; }
    internal DirectoryBuildPropsFile DirectoryBuildPropsFile { get; }
 
@@ -51,7 +54,12 @@ class FlexRefWorkspace
 
    void ScanProjects() => AllProjects = CSProj.ScanDirectory(this);
 
-   void ResolveFlexReferencedProjects() => FlexReferencedProjects = CSProj.ResolveFlexReferencedProjects(this);
+   void ResolveFlexReferencedProjects()
+   {
+      FlexReferencedProjects = CSProj.ResolveFlexReferencedProjects(this);
+      FlexReferencePropertyNames = FlexReferencedProjects.Select(flexReferencedProject => flexReferencedProject.PropertyName)
+                                                         .ToHashSet(StringComparer.OrdinalIgnoreCase);
+   }
 
    /// <summary>
    /// Before the sync writes anything: a flex reference whose project has left the repository is replaced with its

@@ -23,18 +23,24 @@ partial class CSProj
         internal void UpdateIfNeeded(CSProj project)
         {
             var document = XDocument.Load(project.CsprojFile.FullName);
+            var rootElement = document.Root!;
             var flexReferencesToRemovedProjects = FlexReferenceToRemovedProject.FindIn(document, project);
 
-            if(project.FlexReferencedProjects.Count == 0 && flexReferencesToRemovedProjects.Count == 0)
+            if(project.FlexReferencedProjects.Count == 0 && flexReferencesToRemovedProjects.Count == 0 && DeadPackageHalf.FindIn(rootElement, project).Count == 0)
                 return;
-
-            var rootElement = document.Root!;
 
             foreach(var flexReferenceToRemovedProject in flexReferencesToRemovedProjects)
                 flexReferenceToRemovedProject.ReplaceWithItsPackageReference();
 
             var existingPackageVersions = ExtractExistingPackageVersions(rootElement);
             RemoveExistingFlexReferences(rootElement);
+
+            // After RemoveExistingFlexReferences: where a project was renamed, it takes the renamed project's ProjectReference
+            // out of the old flex reference's project half and drops the emptied ItemGroup, which leaves the package half dead.
+            var deadPackageHalves = DeadPackageHalf.FindIn(rootElement, project);
+            foreach(var deadPackageHalf in deadPackageHalves)
+                deadPackageHalf.Remove();
+
             AppendFlexReferencePairs(rootElement, project, existingPackageVersions);
 
             Console.WriteLine(document.SaveWithoutDeclaration(project.CsprojFile.FullName)
@@ -43,6 +49,9 @@ partial class CSProj
 
             foreach(var flexReferenceToRemovedProject in flexReferencesToRemovedProjects)
                 Console.WriteLine($"    Now a PackageReference to {flexReferenceToRemovedProject.PackageId}: its project, {flexReferenceToRemovedProject.RemovedProjectPath}, no longer exists");
+
+            foreach(var deadPackageHalf in deadPackageHalves)
+                Console.WriteLine($"    {deadPackageHalf.RemovalReport}");
         }
 
         Dictionary<string, string> ExtractExistingPackageVersions(XElement rootElement)

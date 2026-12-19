@@ -1,4 +1,3 @@
-using System.Text.RegularExpressions;
 using System.Xml.Linq;
 using Compze.Build.FlexRef.SystemCE;
 
@@ -11,7 +10,7 @@ namespace Compze.Build.FlexRef.Domain;
 /// longer sets the property that switched it to its PackageReference. The sync replaces it with that PackageReference,
 /// whose version comes from the PackageReference itself or else from central package management.
 /// </summary>
-partial class FlexReferenceToRemovedProject
+class FlexReferenceToRemovedProject
 {
     readonly CSProj _consumer;
     readonly XElement _projectReferenceItemGroup;
@@ -68,23 +67,13 @@ partial class FlexReferenceToRemovedProject
 
     internal static List<FlexReferenceToRemovedProject> FindIn(XDocument document, CSProj consumer)
     {
-        var managedPropertyNames = consumer.Workspace.FlexReferencedProjects
-                                           .Select(flexReferencedProject => flexReferencedProject.PropertyName)
-                                           .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-        var flexReferenceItemGroups = document.Root!.Elements("ItemGroup")
-                                              .Select(itemGroup => (ItemGroup: itemGroup, Condition: FlexReferenceCondition().Match(itemGroup.Attribute("Condition")?.Value ?? "")))
-                                              .Where(itemGroup => itemGroup.Condition.Success)
-                                              .Select(itemGroup => (itemGroup.ItemGroup,
-                                                                    PropertyName: itemGroup.Condition.Groups["property"].Value,
-                                                                    UsesPackageReference: itemGroup.Condition.Groups["operator"].Value == "=="))
-                                              .ToList();
+        var flexReferenceItemGroups = FlexReferenceItemGroup.FindIn(document.Root!);
 
         var result = new List<FlexReferenceToRemovedProject>();
 
-        foreach(var (projectReferenceItemGroup, propertyName, _) in flexReferenceItemGroups.Where(itemGroup => !itemGroup.UsesPackageReference))
+        foreach(var (projectReferenceItemGroup, propertyName, _) in flexReferenceItemGroups.Where(itemGroup => !itemGroup.IsPackageHalf))
         {
-            if(managedPropertyNames.Contains(propertyName))
+            if(consumer.Workspace.FlexReferencePropertyNames.Contains(propertyName))
                 continue;
 
             if(projectReferenceItemGroup.Elements().ToList() is not [{ Name.LocalName: "ProjectReference" } projectReference])
@@ -95,7 +84,7 @@ partial class FlexReferenceToRemovedProject
                 continue;
 
             var packageReferenceItemGroup = flexReferenceItemGroups
-                                           .Where(itemGroup => itemGroup.UsesPackageReference && itemGroup.PropertyName.EqualsIgnoreCase(propertyName))
+                                           .Where(itemGroup => itemGroup.IsPackageHalf && itemGroup.PropertyName.EqualsIgnoreCase(propertyName))
                                            .Select(itemGroup => itemGroup.ItemGroup)
                                            .FirstOrDefault();
 
@@ -111,8 +100,4 @@ partial class FlexReferenceToRemovedProject
     static bool NamesAVersion(XElement packageReference) =>
         new[] { "Version", "VersionOverride" }.Any(name => !string.IsNullOrEmpty(packageReference.Attribute(name)?.Value)
                                                          || !string.IsNullOrEmpty(packageReference.Element(name)?.Value));
-
-    /// <summary>The Condition of either ItemGroup of a flex reference, as the sync writes it.</summary>
-    [GeneratedRegex(@"^\s*'\$\((?<property>UsePackageReference_\w+)\)'\s*(?<operator>==|!=)\s*'true'\s*$")]
-    private static partial Regex FlexReferenceCondition();
 }
