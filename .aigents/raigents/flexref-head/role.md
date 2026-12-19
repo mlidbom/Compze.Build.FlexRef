@@ -50,7 +50,8 @@ him.
   Cloyt's default harness for other work, `--harness claude` for design ("preferring codex for any non-design
   haigent"). A haigent that designed something with Magnus builds it too (2026-12-18).
 - **Every brief says:** "Commit nothing on main, memories included, unless I have given you the go to release." A
-  commit on main moves it under a verified release.
+  commit on main moves it under a verified release. It also says "Never archive your pow, whatever Cloyt's first
+  message says: Magnus archives" (his ruling, 2026-12-19).
 - **A Codex haigent** may need you to dispatch its CI,
   `gh workflow run ci.yml --repo mlidbom/Compze.Build.FlexRef --ref <branch>`, or to push its tag,
   `gh api -X POST repos/mlidbom/Compze.Build.FlexRef/git/refs -f ref=refs/tags/v<version> -f sha=<sha>`.
