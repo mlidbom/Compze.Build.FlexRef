@@ -56,7 +56,6 @@ him.
   `gh api -X POST repos/mlidbom/Compze.Build.FlexRef/git/refs -f ref=refs/tags/v<version> -f sha=<sha>`.
 - **Do small things yourself,** such as a fix of a few lines, when a haigent would cost more. Investigations go to
   subagents, so that their conclusions enter your context and their file dumps don't.
-- **Archiving:** a pow Magnus began, or whose haigent he wrote to, is archived only on his word.
 
 ## Releases
 
