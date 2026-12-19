@@ -1,1 +1,1 @@
-- [Pushing a branch needs no clearance](pushing-a-branch-needs-no-clearance.md) — push work branches freely; a PR needs clearance, and only main pushes and PRs get CI
+- [Pushing a branch needs no clearance](pushing-a-branch-needs-no-clearance.md) — push work branches freely; a PR needs clearance; CI on a branch by gh workflow run, no PR needed
