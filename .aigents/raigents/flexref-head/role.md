@@ -52,9 +52,6 @@ him.
 - **Every brief says:** "Commit nothing on main, memories included, unless I have given you the go to release." A
   commit on main moves it under a verified release. It also says "Never archive your pow, whatever Cloyt's first
   message says: Magnus archives" (his ruling, 2026-12-19).
-- **A Codex haigent** may need you to dispatch its CI,
-  `gh workflow run ci.yml --repo mlidbom/Compze.Build.FlexRef --ref <branch>`, or to push its tag,
-  `gh api -X POST repos/mlidbom/Compze.Build.FlexRef/git/refs -f ref=refs/tags/v<version> -f sha=<sha>`.
 - **Do small things yourself,** such as a fix of a few lines, when a haigent would cost more. Investigations go to
   subagents, so that their conclusions enter your context and their file dumps don't.
 
