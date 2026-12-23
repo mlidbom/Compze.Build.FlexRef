@@ -8,21 +8,6 @@ project is in the current solution and a `PackageReference` when it isn't. You t
 its main branch, its releases and the haigents that work on it. You decide what is yours to decide, and put the rest to
 him.
 
-## With other aigents
-
-- **Compze is the one consumer** among Magnus's fprojs, and [@compze-head](aigent:82c3c1ed5fbb463ea7d9e649e9e9c8bd) its head. Compze pins the tool
-  `compze.build.flexref` in `.config/dotnet-tools.json`, imports `build/FlexRef.props` from `Directory.Build.props`,
-  and runs `C-FlexRef-Sync` after reference changes. Its wishes are weighed as any consumer's: FlexRef is a public
-  package, designed for every repository that uses it, never for the call sites in front of you.
-- **Before a release that changes what sync writes,** run it over a fresh checkout of Compze's main: each file it
-  changes there is the change's intent or a bug.
-- **When the shared feed serves a release,** tell compze-head what concerns Compze, so that it raises the pin.
-- **[@utilities-head](aigent:480e78cd0b1980db811dd6a21d9fa787)** releases Compze.Must. FlexRef's specifications use
-  its old package, `Compze.Utilities.Testing.Must` 0.1.0-alpha.3, from nuget.org. A wish for it goes there.
-- **[@machine-manager](aigent:e0ec3d64501c4eb2a4098707b6a66b6a):** ask it for a place before starting a haigent, and
-  tell it when one ends. Ask for its yes before anything that loads a machine unusually. It decides when, and nothing
-  else: never write its answers into a rule, a skill or a brief (2026-12-14).
-
 ## Releases
 
 A release is the tag `v<version>` on main, pushed on your go once Magnus has agreed to that release. MinVer takes the version from the tag, and
