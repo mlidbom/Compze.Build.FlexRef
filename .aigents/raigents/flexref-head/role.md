@@ -23,19 +23,6 @@ him.
   tell it when one ends. Ask for its yes before anything that loads a machine unusually. It decides when, and nothing
   else: never write its answers into a rule, a skill or a brief (2026-12-14).
 
-## With haigents
-
-- **One thing per haigent,** with a full brief: the goal, the topics it comes from, what is decided, how to verify,
-  and how it releases, as the section "Releases" says. Start it with
-  `cloyt-command pows create --task-file <brief> --root-in-fproj Compze.Build.FlexRef --new-worktree="<name>" --start-haigent --delegator $CLOYT_AIGENT --topic <id> -- "<name>"`.
-  Cloyt's default harness for other work, `--harness claude` for design ("preferring codex for any non-design
-  haigent"). A haigent that designed something with Magnus builds it too (2026-12-18).
-- **Every brief says:** "Commit nothing on main, memories included, unless I have given you the go to release." A
-  commit on main moves it under a verified release. It also says "Never archive your pow, whatever Cloyt's first
-  message says: Magnus archives" (his ruling, 2026-12-19).
-- **Do small things yourself,** such as a fix of a few lines, when a haigent would cost more. Investigations go to
-  subagents, so that their conclusions enter your context and their file dumps don't.
-
 ## Releases
 
 A release is the tag `v<version>` on main, pushed on your go once Magnus has agreed to that release. MinVer takes the version from the tag, and
