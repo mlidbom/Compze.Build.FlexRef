@@ -1,5 +1,7 @@
 # Compze.Build.FlexRef
 
+> **FlexRef is no longer developed or maintained, and this repository is archived.** The published versions remain available.
+
 ProjectReference and PackageReference merged into one. Automatically switches based on the open solution.
 
 [![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/mlidbom)
