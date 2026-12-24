@@ -24,5 +24,5 @@ Magnus made flexref-head FlexRef's head on 2026-12-19, on topic
 **Why:** what the handover settled, so that a later question about ownership or old work is answered without asking
 compze-owner-rep again.
 
-**How to apply:** a FlexRef item that turns up in compze-owner-rep's rebuilt backlog comes to flexref-head; see
+**How to apply:** a FlexRef item that turns up at compze-owner-rep, now compze-head, comes to flexref-head; see
 [[pushing-a-branch-needs-no-clearance]] for the standing word on pushes.

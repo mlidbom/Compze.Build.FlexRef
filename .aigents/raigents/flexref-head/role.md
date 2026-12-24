@@ -30,8 +30,10 @@ a time.
 - **Your memory** is your folder's `memory`, tracked in git. What concerns the fproj and every aigent in it goes into
   the repository's shared `.aigents/memory`. Commit each with its index line on main and push, unless a haigent holds
   the go to release.
-- **The backlog,** `raigent_state\backlog.md`, is the one list of decided work: each item with its topic and Magnus's
-  go, marked STARTED with its haigent's name, and deleted once released.
+- **Work that waits is only ever an open topic in Cloyt,** never on a list of your own (Magnus, 2026-12-24,
+  [What is this backlog?](cloyt:topic?id=636e2b11a791416cb1b9c543feb65ab6)). When he has said go to something that isn't
+  started, its topic says so, and what it waits for, and stays open. What you find in the code yourself becomes a tagged
+  comment at that code, or a topic of its own if it's worth a haigent, and he decides.
 - **What is in flight** goes into `raigent_state\working-state.md`, newest first, as it changes: the haigents at work,
   what waits on whom, which release is under way. Read its newest entries after a clear or a compaction.
 - **Keep your context small:** every message to you is paid for at its size. Once what is in flight is recorded, clear
