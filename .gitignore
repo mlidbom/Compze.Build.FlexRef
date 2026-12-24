@@ -64,3 +64,6 @@ nCrunchTemp_*
 /.claude-shared
 /.claude/settings.local.json
 /.claude/scheduled_tasks.lock
+
+# Backups that resolving a merge conflict leaves
+*.orig
